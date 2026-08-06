@@ -270,8 +270,8 @@ SisServer >> handleExportPackage: request [
 
 	^ self returnResultDo: [
 			  | packageName outputPath snapshot outputPathRef writer |
-			  packageName := request at: #package_name.
-			  outputPath := request at: #path.
+			  packageName := request getFields at: #package_name.
+			  outputPath := request getFields at: #path.
 			  snapshot := (MCPackage named: packageName) snapshot.
 			  outputPathRef := outputPath asFileReference.
 			  writer := TonelWriter on: outputPathRef ensureCreateDirectory.
@@ -283,7 +283,7 @@ SisServer >> handleExportPackage: request [
 SisServer >> handleGetClassComment: request [
 	^ self returnResultDo: [
 		  | className class |
-		  className := request at: #class_name.
+		  className := request getFields at: #class_name.
 		  class := Smalltalk globals at: className asSymbol.
 		  class comment ] for: request
 ]
@@ -292,7 +292,7 @@ SisServer >> handleGetClassComment: request [
 SisServer >> handleGetClassSource: request [
 	^ self returnResultDo: [
 			  | className targetClass |
-			  className := request at: #class_name.
+			  className := request getFields at: #class_name.
 			  targetClass := Smalltalk globals at: className asSymbol.
 			  TonelWriter sourceCodeOf: targetClass ] for: request
 ]
@@ -302,11 +302,11 @@ SisServer >> handleGetMethodSource: request [
 
 	^ self returnResultDo: [
 			  | tokens isClassMethod isClassSide className methodName targetClass |
-			  tokens := (request at: #class_name) findTokens: ' '.
-			  isClassMethod := request at: #is_class_method ifAbsent: ['false'].
+			  tokens := (request getFields at: #class_name) findTokens: ' '.
+			  isClassMethod := request getFields at: #is_class_method ifAbsent: ['false'].
 			  isClassSide := tokens size = 2 or: [isClassMethod trimBoth asLowercase = 'true'].
 			  className := tokens first.
-			  methodName := request at: #method_name.
+			  methodName := request getFields at: #method_name.
 			  targetClass := Smalltalk globals at: className asSymbol.
 			  isClassSide ifTrue: [ targetClass := targetClass class ].
 			  targetClass sourceCodeAt: methodName asSymbol ] for: request
@@ -322,8 +322,8 @@ SisServer >> handleImportPackage: request [
 
 	^ self returnResultDo: [
 			  | packageName sourcePath reader sourcePathRef |
-			  packageName := request at: #package_name.
-			  sourcePath := request at: #path.
+			  packageName := request getFields at: #package_name.
+			  sourcePath := request getFields at: #path.
 			  sourcePathRef := sourcePath asFileReference.
 			  reader := TonelReader on: sourcePathRef fileName: packageName.
 			  reader loadPackage.
@@ -337,11 +337,11 @@ SisServer >> handleInstallProject: request [
 
 	^ self returnResultDo: [
 			  | projectName repositoryUrl loadGroups loadOptions forceParam force metacello registration |
-			  projectName := request at: #project_name.
-			  repositoryUrl := request at: #repository_url.
-			  loadGroups := request at: #load_groups ifAbsent: [ '' ].
+			  projectName := request getFields at: #project_name.
+			  repositoryUrl := request getFields at: #repository_url.
+			  loadGroups := request getFields at: #load_groups ifAbsent: [ '' ].
 			  loadOptions := (loadGroups findTokens: ',') collect: #trim.
-			  forceParam := request at: #force ifAbsent: [ 'false' ].
+			  forceParam := request getFields at: #force ifAbsent: [ 'false' ].
 			  force := forceParam asString asLowercase = 'true'.
 			  [
 				  metacello := Metacello new
@@ -361,7 +361,7 @@ SisServer >> handleInstallProject: request [
 SisServer >> handleListClasses: request [
 	^ self returnResultDo: [
 			  | packageName |
-			  packageName := request at: #package_name.
+			  packageName := request getFields at: #package_name.
 			  ((self packageOrganizer packageNamed: packageName)
 				  classes collect: [ :each | each name ]) sorted ] for: request
 ]
@@ -370,7 +370,7 @@ SisServer >> handleListClasses: request [
 SisServer >> handleListExtendedClasses: request [
 	^ self returnResultDo: [
 			  | packageName |
-			  packageName := request at: #package_name.
+			  packageName := request getFields at: #package_name.
 			  (self packageOrganizer packageNamed: packageName)
 				  extendedClassNames sorted ] for: request
 ]
@@ -379,7 +379,7 @@ SisServer >> handleListExtendedClasses: request [
 SisServer >> handleListMethods: request [
 	^ self returnResultDo: [
 			  | packageName |
-			  packageName := request at: #package_name.
+			  packageName := request getFields at: #package_name.
 			  ((self packageOrganizer packageNamed: packageName)
 				  methods collect: [:each  | each printString ]) sorted ] for: request
 ]
@@ -394,8 +394,8 @@ SisServer >> handleListPackages: request [
 SisServer >> handleReadScreen: request [
 	^ self returnResultDo: [
 		| targetType captureScreenshotParam captureScreenshot form filename timestamp structure response tempDir |
-		targetType := request at: #target_type ifAbsent: [ 'world' ].
-		captureScreenshotParam := request at: #capture_screenshot ifAbsent: [ 'true' ].
+		targetType := request getFields at: #target_type ifAbsent: [ 'world' ].
+		captureScreenshotParam := request getFields at: #capture_screenshot ifAbsent: [ 'true' ].
 		captureScreenshot := captureScreenshotParam asLowercase = 'true'.
 
 		"Capture screenshot if requested"
@@ -429,7 +429,7 @@ SisServer >> handleRunClassTest: request [
 
 	^ self returnResultDo: [
 			  | className testClass suite |
-			  className := request at: #class_name.
+			  className := request getFields at: #class_name.
 			  testClass := Smalltalk globals at: className asSymbol.
 			  suite := testClass suite.
 			  self testResultStringFrom: suite run ] for: request
@@ -440,7 +440,7 @@ SisServer >> handleRunPackageTest: request [
 
 	^ self returnResultDo: [
 			  | packageName suite |
-			  packageName := request at: #package_name.
+			  packageName := request getFields at: #package_name.
 			  suite := (self packageOrganizer packageNamed: packageName)
 				           testSuite.
 			  self testResultStringFrom: suite run ] for: request
@@ -451,7 +451,7 @@ SisServer >> handleSearchClassesLike: request [
 
 	^ self returnResultDo: [
 			  | query nav results |
-			  query := request at: #class_name_query.
+			  query := request getFields at: #class_name_query.
 			  nav := SystemNavigation default.
 			  results := OrderedCollection new.
 			  nav
@@ -467,7 +467,7 @@ SisServer >> handleSearchImplementors: request [
 
 	^ self returnResultDo: [
 			  | selector nav results |
-			  selector := request at: #method_name.
+			  selector := request getFields at: #method_name.
 			  nav := SystemNavigation default.
 			  results := OrderedCollection new.
 
@@ -485,7 +485,7 @@ SisServer >> handleSearchMethodsLike: request [
 
 	^ self returnResultDo: [
 			  | query nav results |
-			  query := request at: #method_name_query.
+			  query := request getFields at: #method_name_query.
 			  nav := SystemNavigation default.
 			  results := OrderedCollection new.
 
@@ -501,7 +501,7 @@ SisServer >> handleSearchReferences: request [
 
 	^ self returnResultDo: [
 			  | symbol nav |
-			  symbol := request at: #program_symbol.
+			  symbol := request getFields at: #program_symbol.
 			  nav := SystemNavigation default.
 			  (nav allReferencesTo: symbol asSymbol) collect: [ :method |
 					  {
@@ -515,7 +515,7 @@ SisServer >> handleSearchReferencesToClass: request [
 
 	^ self returnResultDo: [
 			  | className nav targetClass |
-			  className := request at: #class_name.
+			  className := request getFields at: #class_name.
 			  nav := SystemNavigation default.
 			  targetClass := Smalltalk globals at: className asSymbol.
 
@@ -532,7 +532,7 @@ SisServer >> handleSearchTraitsLike: request [
 
 	^ self returnResultDo: [
 			  | query results |
-			  query := request at: #trait_name_query.
+			  query := request getFields at: #trait_name_query.
 			  results := #().
 			  results ] for: request
 ]
