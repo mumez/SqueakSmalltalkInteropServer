@@ -113,7 +113,13 @@ SisSettings >> settingsDict: anObject [
 
 { #category : 'accessing' }
 SisSettings >> screenshotDir [
-	^ self at: #screenshotDir fallback: {'SIS_SCREENSHOT_DIR'. FileLocator temp fullName}
+	^ self at: #screenshotDir fallback: {'SIS_SCREENSHOT_DIR'. self tempDir fullName}
+]
+
+{ #category : 'private' }
+SisSettings >> tempDir [
+    (FileDirectory slash = '/') ifTrue: [ '/tmp' asFileReference ].
+    ^ (FSLocator imageDirectory fullName , FileDirectory slash, 'tmp') asFileReference ensureDirectory
 ]
 
 { #category : 'accessing' }
@@ -161,7 +167,7 @@ SisSettings >> webServerConfig [
 { #category : 'converting' }
 SisSettings >> asDictionary [
     self ensureDefinedKeys.
-	^ (self keys collect: [ :each | each -> (self at: each)]) asDictionary
+	^ (self keys collect: [ :each | each -> (self at: each)]) as: Dictionary
 ]
 
 { #category : 'private' }

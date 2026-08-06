@@ -387,7 +387,7 @@ SisServer >> handleListMethods: request [
 { #category : 'handling' }
 SisServer >> handleListPackages: request [
 	^ self returnResultDo: [
-		  (Smalltalk packages collect: [ :each | each name ]) sorted ] for: request
+		  Smalltalk organization categories sorted ] for: request
 ]
 
 { #category : 'handling' }
