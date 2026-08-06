@@ -48,15 +48,14 @@ SisServer class >> defaultSettingsCopied [
 
 { #category : 'class initialization' }
 SisServer class >> initialize [
-	SessionManager default registerUserClassNamed: self name.
+    Smalltalk addToStartUpList: self.
 ]
 
 { #category : 'resetting' }
 SisServer class >> restart [
-	<script>
 	self current stop.
 	self current: nil.
-	self current start.
+	self current
 ]
 
 { #category : 'system startup' }
@@ -67,8 +66,7 @@ SisServer class >> startUp: isImageStarting [
 	current ifNotNil: [ current stop ].
 	current := nil.
 
-	Smalltalk session
-		addDeferredStartupAction: [ self current ]
+	self current
 ]
 
 { #category : 'services' }
@@ -612,13 +610,14 @@ SisServer >> stackSize [
 
 { #category : 'actions' }
 SisServer >> start [
+    self isRunning ifTrue: [ ^ self ].
     self setupHandlers.
     self webServerConfig at: #port ifPresent: [:p | self listenOn: p asInteger ].
 ]
 
 { #category : 'actions' }
 SisServer >> stop [
-	self stopListener
+	self destroy
 ]
 
 { #category : 'accessing' }
