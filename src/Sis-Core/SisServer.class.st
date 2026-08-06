@@ -252,7 +252,7 @@ SisServer >> handleApplySettings: request [
 			  newSettings keysAndValuesDo: [ :key :value | | settingsKey |
 			  	settingsKey := self asCamelCase: key.
 				self settings at: settingsKey asSymbol put: value ].
-			  'Settings applied successfully' ]
+			  'Settings applied successfully' ] for: request
 ]
 
 { #category : 'handling' }
@@ -276,7 +276,7 @@ SisServer >> handleExportPackage: request [
 			  outputPathRef := outputPath asFileReference.
 			  writer := TonelWriter on: outputPathRef ensureCreateDirectory.
 			  writer writeSnapshot: snapshot.
-			  packageName , ' exported to: ' , outputPathRef absolutePath pathString ]
+			  packageName , ' exported to: ' , outputPathRef absolutePath pathString ] for: request
 ]
 
 { #category : 'handling' }
@@ -285,7 +285,7 @@ SisServer >> handleGetClassComment: request [
 		  | className class |
 		  className := request at: #class_name.
 		  class := Smalltalk globals at: className asSymbol.
-		  class comment ]
+		  class comment ] for: request
 ]
 
 { #category : 'handling' }
@@ -294,7 +294,7 @@ SisServer >> handleGetClassSource: request [
 			  | className targetClass |
 			  className := request at: #class_name.
 			  targetClass := Smalltalk globals at: className asSymbol.
-			  TonelWriter sourceCodeOf: targetClass ]
+			  TonelWriter sourceCodeOf: targetClass ] for: request
 ]
 
 { #category : 'handling' }
@@ -309,12 +309,12 @@ SisServer >> handleGetMethodSource: request [
 			  methodName := request at: #method_name.
 			  targetClass := Smalltalk globals at: className asSymbol.
 			  isClassSide ifTrue: [ targetClass := targetClass class ].
-			  targetClass sourceCodeAt: methodName asSymbol ]
+			  targetClass sourceCodeAt: methodName asSymbol ] for: request
 ]
 
 { #category : 'handling' }
 SisServer >> handleGetSettings: request [
-	^ self returnResultDo: [ self settings asDictionary ]
+	^ self returnResultDo: [ self settings asDictionary ] for: request
 ]
 
 { #category : 'handling' }
@@ -329,7 +329,7 @@ SisServer >> handleImportPackage: request [
 			  reader loadPackage.
 			  reader snapshot updatePackage: reader package.
 			  packageName , ' imported from: '
-			  , sourcePathRef absolutePath pathString ]
+			  , sourcePathRef absolutePath pathString ] for: request
 ]
 
 { #category : 'handling' }
@@ -354,7 +354,7 @@ SisServer >> handleInstallProject: request [
 						  ignoreImage ].
 				  registration := metacello load: loadOptions.
 				  'Installed: ' , registration printString
-			  ] on: MCMergeOrLoadWarning do: [ :ex | Error signal: ex description ] ]
+			  ] on: MCMergeOrLoadWarning do: [ :ex | Error signal: ex description ] ] for: request
 ]
 
 { #category : 'handling' }
@@ -363,7 +363,7 @@ SisServer >> handleListClasses: request [
 			  | packageName |
 			  packageName := request at: #package_name.
 			  ((self packageOrganizer packageNamed: packageName)
-				  classes collect: [ :each | each name ]) sorted ]
+				  classes collect: [ :each | each name ]) sorted ] for: request
 ]
 
 { #category : 'handling' }
@@ -372,7 +372,7 @@ SisServer >> handleListExtendedClasses: request [
 			  | packageName |
 			  packageName := request at: #package_name.
 			  (self packageOrganizer packageNamed: packageName)
-				  extendedClassNames sorted ]
+				  extendedClassNames sorted ] for: request
 ]
 
 { #category : 'handling' }
@@ -381,13 +381,13 @@ SisServer >> handleListMethods: request [
 			  | packageName |
 			  packageName := request at: #package_name.
 			  ((self packageOrganizer packageNamed: packageName)
-				  methods collect: [:each  | each printString ]) sorted ]
+				  methods collect: [:each  | each printString ]) sorted ] for: request
 ]
 
 { #category : 'handling' }
 SisServer >> handleListPackages: request [
 	^ self returnResultDo: [
-		  (Smalltalk packages collect: [ :each | each name ]) sorted ]
+		  (Smalltalk packages collect: [ :each | each name ]) sorted ] for: request
 ]
 
 { #category : 'handling' }
@@ -421,7 +421,7 @@ SisServer >> handleReadScreen: request [
 		response at: #structure put: structure.
 		response at: #summary put: (self buildSummaryFor: targetType structure: structure).
 		response
-	]
+	] for: request
 ]
 
 { #category : 'handling' }
@@ -432,7 +432,7 @@ SisServer >> handleRunClassTest: request [
 			  className := request at: #class_name.
 			  testClass := Smalltalk globals at: className asSymbol.
 			  suite := testClass suite.
-			  self testResultStringFrom: suite run ]
+			  self testResultStringFrom: suite run ] for: request
 ]
 
 { #category : 'handling' }
@@ -443,7 +443,7 @@ SisServer >> handleRunPackageTest: request [
 			  packageName := request at: #package_name.
 			  suite := (self packageOrganizer packageNamed: packageName)
 				           testSuite.
-			  self testResultStringFrom: suite run ]
+			  self testResultStringFrom: suite run ] for: request
 ]
 
 { #category : 'handling' }
@@ -459,7 +459,7 @@ SisServer >> handleSearchClassesLike: request [
 				  do: [ :className |
 				  results add: className ]
 				  caseSensitive: false.
-			  results  ]
+			  results  ] for: request
 ]
 
 { #category : 'handling' }
@@ -473,11 +473,11 @@ SisServer >> handleSearchImplementors: request [
 
 			  (nav allImplementorsOf: selector asSymbol) do: [ :method |
 					  results add: {
-							  ('class' -> method methodClass name).
-							  ('method' -> method selector).
-							  ('package' -> method package name) } as: Dictionary ].
+						  ('class' -> method methodClass name).
+						  ('method' -> method selector).
+						  ('package' -> method package name) } as: Dictionary ].
 
-			  results asArray ]
+			  results asArray ] for: request
 ]
 
 { #category : 'handling' }
@@ -493,7 +493,7 @@ SisServer >> handleSearchMethodsLike: request [
 				  allSelectorsStartingWith: query
 				  do: [ :selector | results add: selector ].
 
-			  results ]
+			  results ] for: request
 ]
 
 { #category : 'handling' }
@@ -507,7 +507,7 @@ SisServer >> handleSearchReferences: request [
 					  {
 						  ('class' -> method methodClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } as: Dictionary ] ]
+						  ('package' -> method package name) } as: Dictionary ] ] for: request
 ]
 
 { #category : 'handling' }
@@ -524,7 +524,7 @@ SisServer >> handleSearchReferencesToClass: request [
 					  {
 						  ('class' -> method methodClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } as: Dictionary ] ]
+						  ('package' -> method package name) } as: Dictionary ] ] for: request
 ]
 
 { #category : 'handling' }
@@ -534,7 +534,7 @@ SisServer >> handleSearchTraitsLike: request [
 			  | query results |
 			  query := request at: #trait_name_query.
 			  results := #().
-			  results ]
+			  results ] for: request
 ]
 
 { #category : 'handling-error' }
