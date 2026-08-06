@@ -257,11 +257,12 @@ SisServer >> handleApplySettings: request [
 
 { #category : 'handling' }
 SisServer >> handleEval: request [
+
 	^ self returnResultDo: [
-			  | requestJson code |
-			  requestJson := NeoJSONReader fromString: request entity contents.
-			  code := requestJson at: #code.
-			  self class compiler evaluate: code ]
+	        | code requestJson result |
+			requestJson := Json readFrom: request content readStream.
+			code := requestJson at: #code.
+			Compiler evaluate: code ] for: request
 ]
 
 { #category : 'handling' }
@@ -474,7 +475,7 @@ SisServer >> handleSearchImplementors: request [
 					  results add: {
 							  ('class' -> method methodClass name).
 							  ('method' -> method selector).
-							  ('package' -> method package name) } asDictionary ].
+							  ('package' -> method package name) } as: Dictionary ].
 
 			  results asArray ]
 ]
@@ -506,7 +507,7 @@ SisServer >> handleSearchReferences: request [
 					  {
 						  ('class' -> method methodClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } asDictionary ] ]
+						  ('package' -> method package name) } as: Dictionary ] ]
 ]
 
 { #category : 'handling' }
@@ -523,7 +524,7 @@ SisServer >> handleSearchReferencesToClass: request [
 					  {
 						  ('class' -> method methodClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } asDictionary ] ]
+						  ('package' -> method package name) } as: Dictionary ] ]
 ]
 
 { #category : 'handling' }
@@ -540,8 +541,8 @@ SisServer >> handleSearchTraitsLike: request [
 SisServer >> onJsonMappingNotFound: aTeapotRequest for: aNeoJSONMappingNotFound [
 	| errorInfo unmappedClass resultDict isEval |
 	unmappedClass := aNeoJSONMappingNotFound object.
-	errorInfo := {'description' -> ('JSON mapping not found for: {1}' format: {unmappedClass})} asDictionary.
-	resultDict := {'error' -> errorInfo. 'success' -> false} asDictionary.
+	errorInfo := {'description' -> ('JSON mapping not found for: {1}' format: {unmappedClass})} as: Dictionary.
+	resultDict := {'error' -> errorInfo. 'success' -> false} as: Dictionary.
 	isEval := aTeapotRequest url asString = '/eval'.
 	isEval ifTrue: [
         resultDict at: 'success' put: true.
@@ -576,14 +577,14 @@ SisServer >> returnError: anError by: resultDict [
 ]
 
 { #category : 'private' }
-SisServer >> returnResultDo: aBlock [
+SisServer >> returnResultDo: aBlock for: webRequest[
 	| resultDict |
-	resultDict := { ('success' -> false) } asDictionary.
+	resultDict := { ('success' -> false) } as: Dictionary.
 	[ resultDict at: 'result' put: aBlock value ]
 		on: Error
 		do: [ :ex | ^ self returnError: ex by: resultDict ].
 	resultDict at: 'success' put: true.
-	^ resultDict
+	webRequest send200Response: (Json render: resultDict) contentType: 'application/json'
 ]
 
 { #category : 'accessing' }
