@@ -354,7 +354,7 @@ SisServer >> handleInstallProject: request [
 						  ignoreImage ].
 				  registration := metacello load: loadOptions.
 				  'Installed: ' , registration printString
-			  ] on: MCMergeOrLoadWarning do: [ :ex | Error signal: ex description ] ] for: request
+			  ] on: Warning do: [ :ex | Error signal: ex description ] ] for: request
 ]
 
 { #category : 'handling' }
