@@ -486,17 +486,15 @@ SisServer >> handleSearchImplementors: request [
 { #category : 'handling' }
 SisServer >> handleSearchMethodsLike: request [
 
-	^ self returnResultDo: [
-			  | query nav results |
-			  query := request getFields at: #method_name_query.
-			  nav := SystemNavigation default.
-			  results := OrderedCollection new.
-
-			  nav
-				  allSelectorsStartingWith: query
-				  do: [ :selector | results add: selector ].
-
-			  results ] for: request
+    ^ self
+		returnResultDo: [| query results |
+			query := request getFields at: #'method_name_query'.
+			results := Set new.
+			SystemNavigation default
+				allSelectorsAndMethodsDo: [:behavior :selector :method | (selector includesSubstring: query caseSensitive: false)
+						ifTrue: [results add: selector]].
+			results asArray sorted]
+		for: request
 ]
 
 { #category : 'handling' }
