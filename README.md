@@ -13,7 +13,7 @@ Port of [PharoSmalltalkInteropServer](https://github.com/mumez/PharoSmalltalkInt
 - **Package Management**: Export and import packages in Tonel format
 - **Test Execution**: Run test suites at package or class level
 - **Project Installation**: Install Smalltalk projects using Metacello
-- **UI Debugging**: Capture screenshots and extract UI structure for World morphs, Spec presenters, and Roassal visualizations
+- **UI Debugging**: Capture screenshots and extract UI structure for World morphs
 - **MCP Protocol**: Designed as a Model Context Protocol server core for AI integration
 
 ## Use Cases
