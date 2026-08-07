@@ -359,29 +359,33 @@ SisServer >> handleInstallProject: request [
 
 { #category : 'handling' }
 SisServer >> handleListClasses: request [
-	^ self returnResultDo: [
-			  | packageName |
-			  packageName := request getFields at: #package_name.
-			  ((self packageOrganizer packageNamed: packageName)
-				  classes collect: [ :each | each name ]) sorted ] for: request
+    ^ self
+		returnResultDo: [| packageName |
+			packageName := request getFields at: #'package_name'.
+			((SystemNavigation default packageInfoFor: packageName) classes collect: #name) sorted]
+		for: request
 ]
 
 { #category : 'handling' }
 SisServer >> handleListExtendedClasses: request [
-	^ self returnResultDo: [
+        ^ self returnResultDo: [
 			  | packageName |
 			  packageName := request getFields at: #package_name.
-			  (self packageOrganizer packageNamed: packageName)
-				  extendedClassNames sorted ] for: request
+			  ((SystemNavigation default allExtensionClassesOfPackage: packageName) collect: #name) sorted] for: request
 ]
 
 { #category : 'handling' }
 SisServer >> handleListMethods: request [
-	^ self returnResultDo: [
-			  | packageName |
-			  packageName := request getFields at: #package_name.
-			  ((self packageOrganizer packageNamed: packageName)
-				  methods collect: [:each  | each printString ]) sorted ] for: request
+    ^ self
+		returnResultDo: [| packageName pkgInfo methodNames methodRefStrings |
+			packageName := request getFields at: #'package_name'.
+			pkgInfo := SystemNavigation default packageInfoFor: packageName.
+			methodNames := pkgInfo methods collect: #asString.
+			methodRefStrings := methodNames collect: [:each | (each findString: ' class ') > 0
+								ifTrue: [each copyReplaceAll: ' class ' with: ' class>>#']
+								ifFalse: [each copyReplaceAll: ' ' with: '>>#']].
+			methodRefStrings sorted]
+		for: request
 ]
 
 { #category : 'handling' }
