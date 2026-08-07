@@ -450,18 +450,15 @@ SisServer >> handleRunPackageTest: request [
 
 { #category : 'handling' }
 SisServer >> handleSearchClassesLike: request [
-
-	^ self returnResultDo: [
-			  | query nav results |
-			  query := request getFields at: #class_name_query.
-			  nav := SystemNavigation default.
-			  results := OrderedCollection new.
-			  nav
-				  allClassNamesStartingWith: query
-				  do: [ :className |
-				  results add: className ]
-				  caseSensitive: false.
-			  results  ] for: request
+    ^ self
+		returnResultDo: [| query results |
+			query := request getFields at: #'class_name_query'.
+			results := OrderedCollection new.
+			Smalltalk
+				allClassesDo: [:class | (class name includesSubstring: query caseSensitive: false)
+						ifTrue: [results add: class name]].
+			results]
+		for: request
 ]
 
 { #category : 'handling' }
