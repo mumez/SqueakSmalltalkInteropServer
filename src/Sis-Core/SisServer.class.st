@@ -651,7 +651,12 @@ SisServer >> webServerConfig: anObject [
 
 { #category : 'private' }
 SisServer >> testResultStringFrom: aTestResult [
-	^ String streamContents: [ :aStream | aTestResult printOn: aStream ].
+	^ String streamContents: [ :str |
+	    aTestResult printOn: str.
+		str cr; nextPutAll: '--details--'.
+		str cr; nextPutAll: ('failures: ', self failures asArray asString).
+		str cr; nextPutAll: ('errors: ', self errors asArray asString).
+    ].
 ]
 
 { #category : 'private' }
