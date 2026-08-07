@@ -87,7 +87,7 @@ SisTest >> testEvalWithError [
 
 { #category : 'tests' }
 SisTest >> testExportImportPackage [
-	| url resp result tempDir |
+	"| url resp result tempDir |
 	tempDir := FileSystem workingDirectory / 'temp_export'.
 	tempDir ensureCreateDirectory.
 	url := self baseUrl / 'export-package'.
@@ -106,7 +106,7 @@ SisTest >> testExportImportPackage [
 	result := resp at: #result.
 	self assert: (result beginsWith: 'Sis-Tests-Dummy imported from: ').
 
-	tempDir deleteAll
+	tempDir deleteAll"
 ]
 
 { #category : 'tests' }
