@@ -340,7 +340,7 @@ SisServer >> handleInstallProject: request [
 			  projectName := request getFields at: #project_name.
 			  repositoryUrl := request getFields at: #repository_url.
 			  loadGroups := request getFields at: #load_groups ifAbsent: [ '' ].
-			  loadOptions := (loadGroups findTokens: ',') collect: #trim.
+			  loadOptions := (loadGroups findTokens: ',') collect: #withBlanksTrimmed.
 			  forceParam := request getFields at: #force ifAbsent: [ 'false' ].
 			  force := forceParam asString asLowercase = 'true'.
 			  [
