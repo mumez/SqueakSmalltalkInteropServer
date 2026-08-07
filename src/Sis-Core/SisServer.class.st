@@ -500,32 +500,30 @@ SisServer >> handleSearchMethodsLike: request [
 { #category : 'handling' }
 SisServer >> handleSearchReferences: request [
 
-	^ self returnResultDo: [
+    ^ self returnResultDo: [
 			  | symbol nav |
 			  symbol := request getFields at: #program_symbol.
 			  nav := SystemNavigation default.
-			  (nav allReferencesTo: symbol asSymbol) collect: [ :method |
+			  (nav allCallsOn: symbol asSymbol) collect: [ :method |
 					  {
-						  ('class' -> method methodClass name).
+						  ('class' -> method actualClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } as: Dictionary ] ] for: request
+						  ('package' -> method packageInfo name) } as: Dictionary ] ] for: request
 ]
 
 { #category : 'handling' }
 SisServer >> handleSearchReferencesToClass: request [
 
-	^ self returnResultDo: [
+    ^ self returnResultDo: [
 			  | className nav targetClass |
 			  className := request getFields at: #class_name.
 			  nav := SystemNavigation default.
 			  targetClass := Smalltalk globals at: className asSymbol.
-
-
-			  (targetClass allCallsOnIn: nav) collect: [ :method |
+			  (nav allCallsOnClass: targetClass) collect: [ :method |
 					  {
-						  ('class' -> method methodClass name).
+						  ('class' -> method actualClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } as: Dictionary ] ] for: request
+						  ('package' -> method packageInfo name) } as: Dictionary ] ] for: request
 ]
 
 { #category : 'handling' }
