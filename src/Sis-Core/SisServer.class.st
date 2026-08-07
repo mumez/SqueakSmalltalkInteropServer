@@ -268,7 +268,7 @@ SisServer >> handleEval: request [
 { #category : 'handling' }
 SisServer >> handleExportPackage: request [
 
-	^ self returnResultDo: [
+    ^ self returnResultDo: [
 			  | packageName outputPath snapshot outputPathRef writer |
 			  packageName := request getFields at: #package_name.
 			  outputPath := request getFields at: #path.
@@ -276,7 +276,7 @@ SisServer >> handleExportPackage: request [
 			  outputPathRef := outputPath asFileReference.
 			  writer := TonelWriter on: outputPathRef ensureCreateDirectory.
 			  writer writeSnapshot: snapshot.
-			  packageName , ' exported to: ' , outputPathRef absolutePath pathString ] for: request
+			  packageName , ' exported to: ' , outputPathRef fullName ] for: request
 ]
 
 { #category : 'handling' }
