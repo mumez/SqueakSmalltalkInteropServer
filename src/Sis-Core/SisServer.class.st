@@ -329,7 +329,7 @@ SisServer >> handleImportPackage: request [
 			  reader loadPackage.
 			  reader snapshot updatePackage: reader package.
 			  packageName , ' imported from: '
-			  , sourcePathRef absolutePath pathString ] for: request
+			  , sourcePathRef fullName ] for: request
 ]
 
 { #category : 'handling' }
