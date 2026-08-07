@@ -10,7 +10,7 @@ SisTest >> testSettingsFallbackEnvVarFound [
 	| settings result |
 	settings := SisSettings new.
 	result := settings at: #testPath fallback: {'PATH'. ''}.
-	self assert: result equals: (OSProcess accessor environmentAt: 'PATH' ifAbsent: [''])
+	self assert: result equals: ((OSProcess accessor environmentAt: 'PATH') ifNil: [''])
 ]
 
 { #category : 'tests-settings' }
@@ -91,20 +91,20 @@ SisTest >> testExportImportPackage [
 	tempDir := FileSystem workingDirectory / 'temp_export'.
 	tempDir ensureCreateDirectory.
 	url := self baseUrl / 'export-package'.
-	url queryAt: 'package_name' put: 'Sis-Tests-Dummy'.
+	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
 	url queryAt: 'path' put: tempDir absolutePath pathString.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
-	self assert: (result beginsWith: 'Sis-Tests-Dummy exported to: ').
+	self assert: (result beginsWith: 'Sis-Dummy-Tests exported to: ').
 
 	url := self baseUrl / 'import-package'.
-	url queryAt: 'package_name' put: 'Sis-Tests-Dummy'.
+	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
 	url queryAt: 'path' put: tempDir absolutePath pathString.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
-	self assert: (result beginsWith: 'Sis-Tests-Dummy imported from: ').
+	self assert: (result beginsWith: 'Sis-Dummy-Tests imported from: ').
 
 	tempDir deleteAll"
 ]
@@ -283,7 +283,7 @@ SisTest >> testRunClassTest [
 SisTest >> testRunPackageTest [
 	| url resp result |
 	url := self baseUrl / 'run-package-test'.
-	url queryAt: 'package_name' put: 'Sis-Tests-Dummy'.
+	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
@@ -457,7 +457,7 @@ SisTest >> testSearchMethodLike [
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
-	self assertCollection: result sorted equals: #('testMethodAaa' 'testMethodAab')
+	self assert: result sorted = #('testMethodAaa' 'testMethodAab')
 ]
 
 { #category : 'tests' }
