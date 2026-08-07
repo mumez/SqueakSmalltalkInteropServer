@@ -250,7 +250,7 @@ SisServer >> handleApplySettings: request [
 			  requestJson := Json readFrom: request content readStream.
 			  newSettings := requestJson at: #settings.
 			  newSettings keysAndValuesDo: [ :key :value | | settingsKey |
-			  	settingsKey := self asCamelCase: key.
+			  	settingsKey := self asCamelCaseUncapitalized: key.
 				self settings at: settingsKey asSymbol put: value ].
 			  'Settings applied successfully' ] for: request
 ]
@@ -657,4 +657,12 @@ SisServer >> testResultStringFrom: aTestResult [
 { #category : 'private' }
 SisServer >> asCamelCase: aString [
 	^ (aString copyReplaceAll: '_' with: ' ') asCamelCase
+]
+
+{ #category : 'private' }
+SisServer >> asCamelCaseUncapitalized: aString [
+    | str |
+    str := self asCamelCase: aString.
+    str at: 1 put: (str at: 1) asLowercase.
+    ^ str
 ]
