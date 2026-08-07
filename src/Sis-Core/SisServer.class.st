@@ -437,13 +437,15 @@ SisServer >> handleRunClassTest: request [
 
 { #category : 'handling' }
 SisServer >> handleRunPackageTest: request [
-
-	^ self returnResultDo: [
-			  | packageName suite |
-			  packageName := request getFields at: #package_name.
-			  suite := (self packageOrganizer packageNamed: packageName)
-				           testSuite.
-			  self testResultStringFrom: suite run ] for: request
+    ^ self
+		returnResultDo: [| packageName runner index |
+			packageName := request getFields at: #'package_name'.
+			runner := TestRunner new.
+			index := runner categoryList indexOf: packageName.
+			runner categoryAt: index put: true.
+			runner selectAllClasses.
+			self testResultStringFrom: runner suiteAll run]
+		for: request
 ]
 
 { #category : 'handling' }
