@@ -565,15 +565,21 @@ SisServer >> receiverErrorInfoFrom: receiverObject [
 ]
 
 { #category : 'private' }
-SisServer >> returnError: anError by: resultDict [
+SisServer >> returnError: anError into: resultDict for: webRequest [
 	| errorInfo signalerContext |
 	errorInfo := Dictionary new.
 	errorInfo at: 'description' put: anError description.
 	signalerContext := anError signalerContext.
-	errorInfo at: 'stack_trace' put: (String streamContents: [:strm | signalerContext debugStack: self stackSize on: strm]).
-	errorInfo at: 'receiver' put: (self receiverErrorInfoFrom: signalerContext receiver).
+	errorInfo
+		at: 'stack_trace'
+		put: (String
+				streamContents: [:strm | (signalerContext stackOfSize: self stackSize)
+						do: [:item | strm print: item;cr]]).
+	errorInfo
+		at: 'receiver'
+		put: (self receiverErrorInfoFrom: signalerContext receiver).
 	resultDict at: 'error' put: errorInfo.
-	^ resultDict
+	self returnJson: (Json render: resultDict) for: webRequest
 ]
 
 { #category : 'private' }
@@ -583,11 +589,16 @@ SisServer >> returnResultDo: aBlock for: webRequest[
 	blockValue := nil.
 	[ resultDict at: 'result' put: (blockValue := aBlock value) ]
 		on: Error
-		do: [ :ex | ^ self returnError: ex by: resultDict ].
+		do: [ :ex | ^ self returnError: ex into: resultDict for: webRequest ].
 	resultDict at: 'success' put: true.
 	jsonString := [Json render: resultDict] on: MessageNotUnderstood do: [:ex |
 		self onJsonMappingNotFound: webRequest for: blockValue
 	].
+	self returnJson: jsonString for: webRequest
+]
+
+{ #category : 'private' }
+SisServer >> returnJson: jsonString for: webRequest [
 	webRequest send200Response: jsonString contentType: 'application/json'
 ]
 
