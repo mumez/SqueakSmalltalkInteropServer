@@ -538,18 +538,18 @@ SisServer >> handleSearchTraitsLike: request [
 ]
 
 { #category : 'handling-error' }
-SisServer >> onJsonMappingNotFound: aTeapotRequest for: aNeoJSONMappingNotFound [
+SisServer >> onJsonMappingNotFound: webRequest for: serializingObject [
 	| errorInfo unmappedClass resultDict isEval |
-	unmappedClass := aNeoJSONMappingNotFound object.
+	unmappedClass := serializingObject class.
 	errorInfo := {'description' -> ('JSON mapping not found for: {1}' format: {unmappedClass})} as: Dictionary.
 	resultDict := {'error' -> errorInfo. 'success' -> false} as: Dictionary.
-	isEval := aTeapotRequest url asString = '/eval'.
+	isEval := webRequest url = '/eval'.
 	isEval ifTrue: [
         resultDict at: 'success' put: true.
         errorInfo at: 'description' put: ('Result is a {1} instance which cannot be serialized as JSON' format: {unmappedClass}).
         errorInfo at: 'suggestion' put: ('Modify the expression to return a serializable value. For a human-readable result, append `printString` (e.g., `(<your expression>) printString`)')
 	].
-	^ TeaResponse ok body: resultDict
+	^ Json render: resultDict
 ]
 
 { #category : 'private' }
@@ -578,13 +578,17 @@ SisServer >> returnError: anError by: resultDict [
 
 { #category : 'private' }
 SisServer >> returnResultDo: aBlock for: webRequest[
-	| resultDict |
+    | resultDict blockValue jsonString |
 	resultDict := { ('success' -> false) } as: Dictionary.
-	[ resultDict at: 'result' put: aBlock value ]
+	blockValue := nil.
+	[ resultDict at: 'result' put: (blockValue := aBlock value) ]
 		on: Error
 		do: [ :ex | ^ self returnError: ex by: resultDict ].
 	resultDict at: 'success' put: true.
-	webRequest send200Response: (Json render: resultDict) contentType: 'application/json'
+	jsonString := [Json render: resultDict] on: MessageNotUnderstood do: [:ex |
+		self onJsonMappingNotFound: webRequest for: blockValue
+	].
+	webRequest send200Response: jsonString contentType: 'application/json'
 ]
 
 { #category : 'accessing' }
