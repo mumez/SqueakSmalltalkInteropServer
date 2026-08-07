@@ -10,6 +10,7 @@ BaselineOfSqueakSmalltalkInteropServer >> baseline: spec [
 
 	<baseline>
 	spec for: #squeak do: [
+	        spec preLoadDoIt: #preload:package:.
 			spec postLoadDoIt: #postload:package:.
 			spec package: 'Sis-Core'.
 			spec
@@ -26,4 +27,17 @@ BaselineOfSqueakSmalltalkInteropServer >> baseline: spec [
 BaselineOfSqueakSmalltalkInteropServer >> postload: loader package: packageSpec [
 
 	Smalltalk globals at: #SisServer ifPresent: [:cls | cls current start]
+]
+
+{ #category : 'baselines' }
+BaselineOfSqueakSmalltalkInteropServer >> preload: loader package: packageSpec [
+
+    self loadOSProcess
+]
+
+{ #category : 'private' }
+BaselineOfSqueakSmalltalkInteropServer >> loadOSProcess [
+
+	(Smalltalk globals includesKey: #OSProcess) ifTrue: [^ self].
+	MCMcmUpdater updateFromRepository: 'http://www.squeaksource.com/OSProcess'
 ]
