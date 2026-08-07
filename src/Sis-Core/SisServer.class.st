@@ -304,7 +304,7 @@ SisServer >> handleGetMethodSource: request [
 			  | tokens isClassMethod isClassSide className methodName targetClass |
 			  tokens := (request getFields at: #class_name) findTokens: ' '.
 			  isClassMethod := request getFields at: #is_class_method ifAbsent: ['false'].
-			  isClassSide := tokens size = 2 or: [isClassMethod trimBoth asLowercase = 'true'].
+			  isClassSide := tokens size = 2 or: [isClassMethod withBlanksTrimmed asLowercase = 'true'].
 			  className := tokens first.
 			  methodName := request getFields at: #method_name.
 			  targetClass := Smalltalk globals at: className asSymbol.
@@ -652,7 +652,9 @@ SisServer >> webServerConfig: anObject [
 { #category : 'private' }
 SisServer >> testResultStringFrom: aTestResult [
 	^ String streamContents: [ :str |
-	    aTestResult printOn: str.
+	    str
+			nextPutAll: aTestResult runCount printString; nextPutAll: ' ran, ';
+			nextPutAll: aTestResult passedCount printString; nextPutAll: ' passed, '.
 		str cr; nextPutAll: '--details--'.
 		str cr; nextPutAll: ('failures: ', aTestResult failures asArray asString).
 		str cr; nextPutAll: ('errors: ', aTestResult errors asArray asString).

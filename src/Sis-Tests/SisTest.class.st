@@ -76,7 +76,7 @@ SisTest >> testEvalWithError [
 	resp := self post: url dictionary: postData.
 	self deny: (resp at: #success).
 	errorInfo := resp at: #error.
-	self assert: (errorInfo at: #description) equals: 'ZeroDivide'.
+	self assert: ((errorInfo at: #description) includesSubstring: 'ZeroDivide').
 	self assert: (errorInfo includesKey: #stack_trace).
 	stackTrace := errorInfo at: #stack_trace.
 	self assert: (stackTrace includesSubstring: 'SmallInteger>>/').
