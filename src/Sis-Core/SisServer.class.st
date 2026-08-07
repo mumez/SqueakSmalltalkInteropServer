@@ -247,7 +247,7 @@ SisServer >> extractWorldStructure [
 SisServer >> handleApplySettings: request [
 	^ self returnResultDo: [
 			  | requestJson newSettings |
-			  requestJson := NeoJSONReader fromString: request entity contents.
+			  requestJson := Json readFrom: request content readStream.
 			  newSettings := requestJson at: #settings.
 			  newSettings keysAndValuesDo: [ :key :value | | settingsKey |
 			  	settingsKey := self asCamelCase: key.
@@ -648,7 +648,7 @@ SisServer >> webServerConfig: anObject [
 
 { #category : 'private' }
 SisServer >> testResultStringFrom: aTestResult [
-	^ String streamContents: [ :aStream | aTestResult fileOutOn: aStream ].
+	^ String streamContents: [ :aStream | aTestResult printOn: aStream ].
 ]
 
 { #category : 'private' }
