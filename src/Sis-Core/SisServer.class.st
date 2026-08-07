@@ -529,11 +529,15 @@ SisServer >> handleSearchReferencesToClass: request [
 { #category : 'handling' }
 SisServer >> handleSearchTraitsLike: request [
 
-	^ self returnResultDo: [
-			  | query results |
-			  query := request getFields at: #trait_name_query.
-			  results := #().
-			  results ] for: request
+    ^ self
+		returnResultDo: [| query results |
+			query := request getFields at: #'trait_name_query'.
+			results := OrderedCollection new.
+			Smalltalk globals
+				allTraitsDo: [:each | (each name includesSubstring: query caseSensitive: false)
+						ifTrue: [results add: each]].
+			results asArray sorted]
+		for: request
 ]
 
 { #category : 'handling-error' }
