@@ -18,14 +18,8 @@ Because this is a subset port, the API cannot be fully identical to the Pharo or
 - Uses Squeak's `WebServer` micro framework (not Teapot), `WebRequest`/`WebResponse` (not ZincHttpComponents), and the `Json` package (not NeoJSON).
 
 ## Development Workflow
-
-**MCP-based tooling against a live Squeak image (`st-import`, `st-reload`, `st-test`, `st-export`, `full-dev-cycle`, etc.) does not work yet for this project** — enabling that tooling is itself a goal of this project, not an assumption to build on. Until it works, Claude's role is limited to:
-
-1. Editing `.class.st` / `package.st` files under `src/`.
-2. Validating the Tonel syntax (`st-validate` / `mcp__smalltalk-validator__validate_tonel_smalltalk_from_file` or `lint_tonel_smalltalk_from_file`).
-
-Loading the changed packages into the running Squeak image and running tests is done **manually by the user through the Squeak UI** — do not attempt `import-package`, `st-import`, `st-reload`, `st-test`, or similar live-image steps, and do not report tests as passing/failing unless the user shares actual results from the image.
-
+The standard Smalltalk developer workflow should now work. However, note that we are implementing SisServer itself, which may break MCP integration.
+If you notice anything unusual while executing smalltalk-interop MCP, stop working and ask a human.
 **Completion criterion for this port**: all tests in `Sis-Tests` pass.
 
 ## Architecture

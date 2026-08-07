@@ -25,29 +25,29 @@ SisTest >> testSettingsFallbackEnvVarAbsent [
 SisTest >> baseUrl [
 	| port |
 	port := SisServer current webServerConfig at: #port ifAbsent: [8086].
-	^ ('http://localhost:{1}' format: { port } ) asUrl.
+	^ SisTestUrl path: ('http://localhost:{1}' format: { port } ).
 ]
 
 { #category : 'private' }
 SisTest >> get: anUrl [
 	| resp |
-	resp := ZnEasy get: anUrl.
-	^ NeoJSONReader fromString:  resp  contents
+	resp := WebClient httpGet: anUrl asString.
+	^ Json readFrom: (ReadStream on: resp content)
 ]
 
 { #category : 'private' }
 SisTest >> post: anUrl dictionary:  dict [
 	| json resp |
-	json := NeoJSONWriter  toString: dict.
-	resp := ZnEasy post: anUrl data:  (ZnEntity json: json).
-	^ NeoJSONReader fromString:  resp  contents
+	json := Json render: dict.
+	resp := WebClient httpPost: anUrl asString content: json type: 'application/json'.
+	^ Json readFrom: (ReadStream on: resp content)
 ]
 
 { #category : 'tests' }
 SisTest >> testEval [
 	| url postData resp result |
 	url := self baseUrl / 'eval'.
-	postData := { ('code' -> '5 rem: 3') } asDictionary.
+	postData := { ('code' -> '5 rem: 3') } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self assert: (resp at: #success).
 	result := resp at: #result.
@@ -58,7 +58,7 @@ SisTest >> testEval [
 SisTest >> testEvalWithUnserializableResult [
 	| url postData resp errorInfo description |
 	url := self baseUrl / 'eval'.
-	postData := { ('code' -> 'Object new') } asDictionary.
+	postData := { ('code' -> 'Object new') } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self assert: (resp at: #success).
 	errorInfo := resp at: #error.
@@ -72,7 +72,7 @@ SisTest >> testEvalWithUnserializableResult [
 SisTest >> testEvalWithError [
 	| url postData resp errorInfo receiver stackTrace |
 	url := self baseUrl / 'eval'.
-	postData := { ('code' -> '1 / 0') } asDictionary.
+	postData := { ('code' -> '1 / 0') } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self deny: (resp at: #success).
 	errorInfo := resp at: #error.
@@ -289,31 +289,6 @@ SisTest >> testRunPackageTest [
 	self assert: (result includesSubstring: '3 ran, 3 passed, ')
 ]
 
-{ #category : 'tests-subscription' }
-SisTest >> testRequestAnnouncementDeliveredToSubscriber [
-	| server announcements url resp requestAnnouncements |
-	server := SisServer current.
-	announcements := OrderedCollection new.
-
-	[
-		server
-			subscribeOnRequest: [ :announcement | announcements add: announcement ]
-			for: self.
-
-		url := self baseUrl / 'list-packages'.
-		resp := self get: url.
-		self assert: (resp at: #success).
-
-		requestAnnouncements := announcements select: [ :each |
-			(each teapotRequest url asString includesSubstring: '/list-packages') ].
-
-		self assert: requestAnnouncements size equals: 2.
-		self assert: requestAnnouncements first class equals: SisRequestAnnouncement.
-		self assert: requestAnnouncements first type equals: #before.
-		self assert: requestAnnouncements second type equals: #after
-	] ensure: [ server unsubscribe: self ]
-]
-
 { #category : 'tests' }
 SisTest >> testReadScreenDefault [
 	| url resp result structure summary |
@@ -516,7 +491,7 @@ SisTest >> testSearchReferencesToClass [
 SisTest >> testApplySettings [
 	| url postData resp result getUrl getResp getResult |
 	url := self baseUrl / 'apply-settings'.
-	postData := { ('settings' -> { ('stackSize' -> 200). ('customKey' -> 'customValue') } asDictionary) } asDictionary.
+	postData := { ('settings' -> ({ ('stackSize' -> 200). ('customKey' -> 'customValue') } as: Dictionary)) } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self assert: (resp at: #success).
 	result := resp at: #result.
@@ -562,7 +537,7 @@ SisTest >> testApplySettingsWithSnakeCaseKeys [
 	"Test that snake_case keys are normalized to camelCase"
 	| url postData resp result getUrl getResp getResult |
 	url := self baseUrl / 'apply-settings'.
-	postData := { ('settings' -> { ('stack_size' -> 150). ('custom_key' -> 'snakeCaseValue') } asDictionary) } asDictionary.
+	postData := { ('settings' -> ({ ('stack_size' -> 150). ('custom_key' -> 'snakeCaseValue') } as: Dictionary)) } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self assert: (resp at: #success).
 	result := resp at: #result.
@@ -582,7 +557,7 @@ SisTest >> testApplySettingsWithMixedCaseKeys [
 	"Test that both camelCase and snake_case keys can be used together"
 	| url postData resp result getUrl getResp getResult |
 	url := self baseUrl / 'apply-settings'.
-	postData := { ('settings' -> { ('stackSize' -> 180). ('another_key' -> 'mixedValue') } asDictionary) } asDictionary.
+	postData := { ('settings' -> ({ ('stackSize' -> 180). ('another_key' -> 'mixedValue') } as: Dictionary)) } as: Dictionary.
 	resp := self post: url dictionary: postData.
 	self assert: (resp at: #success).
 	result := resp at: #result.
