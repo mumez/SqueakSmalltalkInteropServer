@@ -118,7 +118,7 @@ SisSettings >> screenshotDir [
 
 { #category : 'private' }
 SisSettings >> tempDir [
-    (FileDirectory slash = '/') ifTrue: [ '/tmp' asFileReference ].
+    (FileDirectory slash = '/') ifTrue: [ ^ '/tmp' asFileReference ].
     ^ (FSLocator imageDirectory fullName , FileDirectory slash, 'tmp') asFileReference ensureDirectory
 ]
 
