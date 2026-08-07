@@ -92,7 +92,7 @@ SisTest >> testExportImportPackage [
 	tempDir ensureCreateDirectory.
 	url := self baseUrl / 'export-package'.
 	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
-	url queryAt: 'path' put: tempDir absolutePath pathString.
+	url queryAt: 'path' put: tempDir fullName.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
@@ -100,7 +100,7 @@ SisTest >> testExportImportPackage [
 
 	url := self baseUrl / 'import-package'.
 	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
-	url queryAt: 'path' put: tempDir absolutePath pathString.
+	url queryAt: 'path' put: tempDir fullName.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
