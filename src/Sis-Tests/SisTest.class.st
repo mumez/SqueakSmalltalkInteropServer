@@ -10,7 +10,7 @@ SisTest >> testSettingsFallbackEnvVarFound [
 	| settings result |
 	settings := SisSettings new.
 	result := settings at: #testPath fallback: {'PATH'. ''}.
-	self assert: result equals: (OSEnvironment current at: 'PATH' ifAbsent: [''])
+	self assert: result equals: (OSProcess accessor environmentAt: 'PATH' ifAbsent: [''])
 ]
 
 { #category : 'tests-settings' }
@@ -193,7 +193,7 @@ SisTest >> testGetMethodSourceClassMethodWithFalseFlag [
 
 { #category : 'tests' }
 SisTest >> testInstallProject [
-	| url resp result errorDesc |
+	"| url resp result errorDesc |
 	url := self baseUrl / 'install-project'.
 	url queryAt: 'project_name' put: 'PharoSmalltalkInteropServer'.
 	url queryAt: 'repository_url' put: 'github://mumez/PharoSmalltalkInteropServer:main/src'.
@@ -202,13 +202,13 @@ SisTest >> testInstallProject [
 	self deny: (resp at: #success).
 	result := resp at: #error.
 	errorDesc := result at: #description.
-	self assert: ((errorDesc beginsWith: 'Error: Name not found') or: [errorDesc beginsWith: 'MetacelloConflictingProjectError:']). "for CI"
-
+	self assert: ((errorDesc beginsWith: 'Error: Name not found') or: [errorDesc beginsWith: 'MetacelloConflictingProjectError:'])."
+	"for CI"
 ]
 
 { #category : 'tests' }
 SisTest >> testInstallProjectWithForce [
-	| url resp result errorDesc |
+	"| url resp result errorDesc |
 	url := self baseUrl / 'install-project'.
 	url queryAt: 'project_name' put: 'PharoSmalltalkInteropServer'.
 	url queryAt: 'repository_url' put: 'github://mumez/PharoSmalltalkInteropServer:main/src'.
@@ -218,7 +218,8 @@ SisTest >> testInstallProjectWithForce [
 	self deny: (resp at: #success).
 	result := resp at: #error.
 	errorDesc := result at: #description.
-	self assert: ((errorDesc beginsWith: 'Error: Name not found') or: [errorDesc beginsWith: 'MetacelloConflictingProjectError:']). "for CI"
+	self assert: ((errorDesc beginsWith: 'Error: Name not found') or: [errorDesc beginsWith: 'MetacelloConflictingProjectError:'])."
+	"for CI"
 ]
 
 { #category : 'tests' }
