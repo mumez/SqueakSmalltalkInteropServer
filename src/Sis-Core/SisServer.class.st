@@ -468,17 +468,17 @@ SisServer >> handleSearchClassesLike: request [
 { #category : 'handling' }
 SisServer >> handleSearchImplementors: request [
 
-	^ self returnResultDo: [
+    ^ self returnResultDo: [
 			  | selector nav results |
 			  selector := request getFields at: #method_name.
 			  nav := SystemNavigation default.
 			  results := OrderedCollection new.
 
 			  (nav allImplementorsOf: selector asSymbol) do: [ :method |
-					  results add: {
-						  ('class' -> method methodClass name).
+					  results add: ({
+						  ('class' -> method actualClass name).
 						  ('method' -> method selector).
-						  ('package' -> method package name) } as: Dictionary ].
+						  ('package' -> method packageInfo name) } as: Dictionary) ].
 
 			  results asArray ] for: request
 ]
