@@ -39,5 +39,7 @@ BaselineOfSqueakSmalltalkInteropServer >> preload: loader package: packageSpec [
 BaselineOfSqueakSmalltalkInteropServer >> loadOSProcess [
 
 	(Smalltalk globals includesKey: #OSProcess) ifTrue: [^ self].
-	MCMcmUpdater updateFromRepository: 'http://www.squeaksource.com/OSProcess'
+	Installer ss
+		project: 'OSProcess';
+		install: 'OSProcess'
 ]
