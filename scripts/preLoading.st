@@ -4,3 +4,5 @@ Installer ensureRecentMetacello.
     baseline: 'Tonel';
     repository: 'github://squeak-smalltalk/squeak-tonel:squeak';
     load.
+
+MCMcmUpdater updateFromRepository: 'http://www.squeaksource.com/OSProcess'
