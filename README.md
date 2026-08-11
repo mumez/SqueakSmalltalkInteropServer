@@ -50,6 +50,93 @@ Metacello new
   load.
 ```
 
+## Quick Start
+
+The server **automatically starts** after installation (on default port 8086) and **auto-restarts** whenever the Squeak image starts up. You can immediately start using the API:
+
+```bash
+# Evaluate a Smalltalk expression
+curl -X POST http://localhost:8086/eval/ \
+  -H "Content-Type: application/json" \
+  -d '{"code": "42 factorial"}'
+
+# Search for classes
+curl "http://localhost:8086/search-classes-like?class_name_query=String"
+
+# Get class source code
+curl "http://localhost:8086/get-class-source?class_name=OrderedCollection"
+
+# Get method source code
+curl "http://localhost:8086/get-method-source?class_name=OrderedCollection&method_name=add:"
+```
+
+## API
+
+The server exposes a RESTful API for Smalltalk introspection and manipulation. All endpoints return standardized JSON responses.
+
+| Category | Endpoints |
+|---|---|
+| **Code Evaluation** | `POST /eval/` |
+| **Class Operations** | `GET /list-classes`, `/list-extended-classes`, `/get-class-source`, `/get-class-comment` |
+| **Method Operations** | `GET /list-methods`, `/get-method-source` |
+| **Search** | `GET /search-classes-like`, `/search-traits-like`, `/search-methods-like`, `/search-references`, `/search-implementors`, `/search-references-to-class` |
+| **Package Operations** | `GET /list-packages`, `/export-package`, `/import-package` |
+| **Test Execution** | `GET /run-package-test`, `/run-class-test` |
+| **Project** | `GET /install-project` |
+| **Settings** | `POST /apply-settings`, `GET /get-settings` |
+| **UI Debugging** | `GET /read-screen` |
+
+> **Note:** `/search-traits-like` always returns empty results (Squeak has no Traits), and `/read-screen` with `target_type=roassal` or `spec` returns an empty structure (Squeak has no Roassal or Spec UI).
+
+## Server Management
+
+### Start / Stop / Restart
+
+```Smalltalk
+SisServer current start.   "Start the server"
+SisServer current stop.    "Stop the server"
+SisServer restart.         "Restart (stop, reset, start)"
+```
+
+### Configuration
+
+```Smalltalk
+"Change server port (default: 8086) and restart to apply it"
+SisSettings default port: 9090.
+SisServer restart.
+
+"View current settings"
+SisServer current settings.
+
+"Configure server settings (applies immediately, no restart needed)"
+SisServer current settings at: #stackSize put: 200.
+```
+
+### Environment Variables
+
+Default values can be overridden via environment variables (read via OSProcess) before starting the Squeak image:
+
+| Variable | Description | Default |
+|---|---|---|
+| `SQUEAK_SISPORT` | Server port | `8086` |
+| `SQUEAK_SISSCREENSHOT_DIR` | Screenshot save directory | system temp dir |
+
+### Settings Management via API
+
+Settings can also be managed dynamically through HTTP endpoints. The API accepts both camelCase and snake_case keys (e.g., `stackSize` or `stack_size`), which are automatically normalized to camelCase:
+
+```bash
+# Get current settings
+curl http://localhost:8086/get-settings
+
+# Apply new settings
+curl -X POST http://localhost:8086/apply-settings \
+  -H "Content-Type: application/json" \
+  -d '{"settings": {"stackSize": 150, "customKey": "value"}}'
+```
+
+> **Note:** Squeak has no Announcement framework, so `SisRequestAnnouncement`/`subscribeOnRequest:`-style request hooks (available in PharoSmalltalkInteropServer) are not available here.
+
 ## License
 
 See [LICENSE](LICENSE) file for details.

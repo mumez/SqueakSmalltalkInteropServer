@@ -91,20 +91,20 @@ SisTest >> testExportImportPackage [
 	tempDir := (FSLocator imageDirectory / 'temp_export') asFileReference.
 	tempDir ensureCreateDirectory.
 	url := self baseUrl / 'export-package'.
-	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
+	url queryAt: 'package_name' put: 'Sis-DummyTests'.
 	url queryAt: 'path' put: tempDir fullName.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
-	self assert: (result beginsWith: 'Sis-Dummy-Tests exported to: ').
+	self assert: (result beginsWith: 'Sis-DummyTests exported to: ').
 
 	url := self baseUrl / 'import-package'.
-	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
+	url queryAt: 'package_name' put: 'Sis-DummyTests'.
 	url queryAt: 'path' put: tempDir fullName.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
-	self assert: (result beginsWith: 'Sis-Dummy-Tests imported from: ').
+	self assert: (result beginsWith: 'Sis-DummyTests imported from: ').
 
 	tempDir deleteAll
 ]
@@ -281,7 +281,7 @@ SisTest >> testRunClassTest [
 SisTest >> testRunPackageTest [
 	| url resp result |
 	url := self baseUrl / 'run-package-test'.
-	url queryAt: 'package_name' put: 'Sis-Dummy-Tests'.
+	url queryAt: 'package_name' put: 'Sis-DummyTests'.
 	resp := self get: url.
 	self assert: (resp at: #success).
 	result := resp at: #result.
