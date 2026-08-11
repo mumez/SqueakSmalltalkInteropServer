@@ -15,12 +15,12 @@ BaselineOfSqueakSmalltalkInteropServer >> baseline: spec [
 			spec package: 'Sis-Core'.
 			spec
 				package: 'Sis-Tests'
-				with: [ spec requires: #( 'Sis-Core' 'Sis-Dummy-Tests' ) ].
-			spec package: 'Sis-Dummy-Tests'.
+				with: [ spec requires: #( 'Sis-Core' 'Sis-DummyTests' ) ].
+			spec package: 'Sis-DummyTests'.
 			spec
 				group: 'default' with: #( 'Core' 'Tests' );
 				group: 'Core' with: #( 'Sis-Core' );
-				group: 'Tests' with: #( 'Sis-Tests' 'Sis-Dummy-Tests' ) ]
+				group: 'Tests' with: #( 'Sis-Tests' 'Sis-DummyTests' ) ]
 ]
 
 { #category : 'baselines' }

@@ -26,12 +26,12 @@ If you notice anything unusual while executing smalltalk-interop MCP, stop worki
 
 ### Packages (`src/`)
 
-- **`BaselineOfSqueakSmalltalkInteropServer`** — Metacello baseline. Defines package load order/groups (`Core` = `Sis-Core`; `Tests` = `Sis-Tests` + `Sis-Dummy-Tests`) and a `postload:package:` hook that starts `SisServer current` after loading.
+- **`BaselineOfSqueakSmalltalkInteropServer`** — Metacello baseline. Defines package load order/groups (`Core` = `Sis-Core`; `Tests` = `Sis-Tests` + `Sis-DummyTests`) and a `postload:package:` hook that starts `SisServer current` after loading.
 - **`Sis-Core`** — the server itself:
   - `SisServer` (subclass of `WebServer`) — registers all HTTP routes in `setupHandlers`, with one `handle*:` method per route implementing the endpoint logic. Every handler is wrapped by `returnResultDo:`, which builds the `{success, result}` / `{success, error}` JSON envelope and turns any `Error` into a structured error response (description, stack trace, receiver state) via `returnError:by:`. `SisServer class >> current` is a lazily-created singleton restarted on image startup (`startUp:`).
   - `SisSettings` — a dictionary-backed settings object with typed accessors (`port`, `stackSize`, `screenshotDir`, ...). Values fall back to OS environment variables (via `OSProcess`) when not explicitly set, and `defaultCopied` snapshots the class-side `default` instance for a new server. `apply-settings`/`get-settings` endpoints read/write this object; keys are normalized from `snake_case` to `camelCase`.
 - **`Sis-Tests`** — `SisTest` (SUnit `TestCase`) drives the server end-to-end over real HTTP (`ZnEasy get:`/`post:` against `SisServer current`'s port), one test method per endpoint/behavior. `SisFixtureClassForTest` is a fixture class whose known methods/instVars/comment are asserted against by source/comment/search-related tests — treat it as test data, not production code.
-- **`Sis-Dummy-Tests`** — a minimal package (`SisDummyTest`, `SisDummyTest2`) used purely as a target for exercising `export-package`/`import-package`/`run-package-test`; keep it trivial.
+- **`Sis-DummyTests`** — a minimal package (`SisDummyTest`, `SisDummyTest2`) used purely as a target for exercising `export-package`/`import-package`/`run-package-test`; keep it trivial.
 
 ### Request handling pattern
 

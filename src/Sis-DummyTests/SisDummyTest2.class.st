@@ -1,8 +1,8 @@
 Class {
 	#name : 'SisDummyTest2',
 	#superclass : 'TestCase',
-	#category : 'Sis-Dummy-Tests',
-	#package : 'Sis-Dummy-Tests'
+	#category : 'Sis-DummyTests',
+	#package : 'Sis-DummyTests'
 }
 
 { #category : 'tests' }
