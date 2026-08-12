@@ -27,6 +27,14 @@ SisSettings class >> initialize [
 	default := nil
 ]
 
+{ #category : 'utilities' }
+SisSettings class >> envVarAt: environmentVariableName [
+    "First try Squeak 6.1+ way, then fallback to OSProcess"
+    ^ [FileDirectory getenv: environmentVariableName] on: MessageNotUnderstood do: [
+        [OSProcess accessor environmentAt: environmentVariableName] on: MessageNotUnderstood do: []
+    ]
+]
+
 { #category : 'actions-dictionary' }
 SisSettings >> at: key [
 	^ self settingsDict at: key
@@ -172,5 +180,5 @@ SisSettings >> asDictionary [
 
 { #category : 'private' }
 SisSettings >> envAt: key ifAbsent: aBlock [
-    ^ (OSProcess accessor environmentAt: key) ifNil: aBlock
+    ^ (self class envVarAt: key) ifNil: aBlock
 ]

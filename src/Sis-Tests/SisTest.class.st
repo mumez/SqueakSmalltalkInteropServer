@@ -10,7 +10,7 @@ SisTest >> testSettingsFallbackEnvVarFound [
 	| settings result |
 	settings := SisSettings new.
 	result := settings at: #testPath fallback: {'PATH'. ''}.
-	self assert: result equals: ((OSProcess accessor environmentAt: 'PATH') ifNil: [''])
+	self assert: result equals: ((SisSettings envVarAt: 'PATH') ifNil: [''])
 ]
 
 { #category : 'tests-settings' }
