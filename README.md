@@ -114,12 +114,14 @@ SisServer current settings at: #stackSize put: 200.
 
 ### Environment Variables
 
-Default values can be overridden via environment variables (read via OSProcess) before starting the Squeak image:
+Default values can be overridden via environment variables before starting the Squeak image:
 
 | Variable | Description | Default |
 |---|---|---|
 | `SQUEAK_SISPORT` | Server port | `8086` |
 | `SQUEAK_SISSCREENSHOT_DIR` | Screenshot save directory | system temp dir |
+
+> **Note:** This feature is not supported on Windows version of Squeak 6.0 due to a limitation of OSProcess.
 
 ### Settings Management via API
 
