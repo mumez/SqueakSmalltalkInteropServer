@@ -31,8 +31,9 @@ BaselineOfSqueakSmalltalkInteropServer >> postload: loader package: packageSpec 
 
 { #category : 'baselines' }
 BaselineOfSqueakSmalltalkInteropServer >> preload: loader package: packageSpec [
-
-    self loadOSProcess
+    SystemVersion current version = 'Squeak6.0' ifTrue: [
+        self loadOSProcess
+    ]
 ]
 
 { #category : 'private' }
