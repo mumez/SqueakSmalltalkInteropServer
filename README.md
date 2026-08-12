@@ -25,7 +25,7 @@ Port of [PharoSmalltalkInteropServer](https://github.com/mumez/PharoSmalltalkInt
 - **Educational Platforms**: Create interactive Smalltalk learning environments
 
 ## Installation
-- Squeak Smalltalk image (tested with Squeak 6+)
+- Squeak Smalltalk image (tested with Squeak 6.1 & 6.0)
 
 ### Prerequisites
 
