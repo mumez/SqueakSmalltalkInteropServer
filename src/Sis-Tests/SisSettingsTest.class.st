@@ -129,3 +129,22 @@ SisSettingsTest >> testResetDefaultDropsExplicitPort [
 		self assert: SisSettings default port equals: fallbackPort ]
 		ensure: [ SisSettings instVarNamed: 'default' put: saved ]
 ]
+
+{ #category : 'tests' }
+SisSettingsTest >> testServerStartUpResetsDefault [
+	"Image startup (SisServer class >> startUp:) must drop explicitly set default settings,
+	so the recreated server uses the environment variable or default port again."
+	| saved explicit fallbackPort |
+	saved := SisSettings instVarNamed: 'default'.
+	fallbackPort := SisSettings new port.
+	[
+		explicit := SisSettings new.
+		explicit port: fallbackPort + 1.
+		SisSettings instVarNamed: 'default' put: explicit.
+		SisServerForTest startUp: true.
+		self deny: SisSettings default == explicit.
+		self assert: (SisServerForTest current webServerConfig at: #port) equals: fallbackPort ]
+		ensure: [
+			SisServerForTest current: nil.
+			SisSettings instVarNamed: 'default' put: saved ]
+]
