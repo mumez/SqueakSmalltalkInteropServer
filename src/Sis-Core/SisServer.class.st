@@ -355,7 +355,8 @@ SisServer >> handleInstallProject: request [
 				  registration := metacello load: loadOptions.
 				  'Installed: ' , registration printString
 			  ] on: Warning do: [ :ex |
-				  "e.g. loading over a package with unsaved changes (MCVersionLoader >> checkForModifications)"
+				  "e.g. loading over a package with unsaved changes (MCVersionLoader >> checkForModifications).
+				  Squeak has no narrower class (like Pharo's MCMergeOrLoadWarning), so force=true resumes every Warning raised during the load."
 				  force
 					  ifTrue: [ ex resume ]
 					  ifFalse: [ Error signal: ex description ] ] ] for: request
