@@ -24,7 +24,10 @@ SisSettings class >> defaultCopied [
 { #category : 'class initialization' }
 SisSettings class >> initialize [
 	"Discard the default settings so that values kept in an existing image
-	(e.g. #port in a saved image) are dropped on load."
+	(e.g. #port in a saved image) are dropped on load.
+	This also runs when Sis-Core is reloaded into a running image, so values set at runtime
+	on the default (e.g. SisSettings default port: 9090) are dropped then too.
+	A running server is not affected, because it holds its own copy (see defaultCopied)."
 	super initialize.
 	self resetDefault
 ]
@@ -66,7 +69,10 @@ SisSettings >> at: key fallback: anArray type: aClass [
 SisSettings >> at: key fallback: anArray [
 	"Answer the explicitly set value, or else the environment variable or default value.
 	The fallback value is cached, so the environment is read only once per settings instance.
-	The cache does not survive an image restart, because SisSettings resetDefault is called on startup."
+	The cache does not survive an image restart, because SisSettings resetDefault is called on startup.
+	Values in settingsDict are stored untyped: environment values as Strings (e.g. '8087'),
+	defaults and explicitly set values as given (e.g. 8086). Use the typed accessors (e.g. #port)
+	instead of reading settingsDict directly."
 	^ self at: key ifAbsentPut: [
 		self envAt: anArray first ifAbsent: [ anArray last ] ]
 ]
@@ -178,7 +184,10 @@ SisSettings >> webServerConfig [
 
 { #category : 'converting' }
 SisSettings >> asDictionary [
-	"Answer the stored values plus the current values of the defined keys."
+	"Answer the stored values plus the current values of the defined keys.
+	Reading a defined key goes through its accessor, which caches the environment or default
+	value in settingsDict (see at:fallback:). This side effect is intended, so the environment
+	is read only once per settings instance."
 	| dict |
 	dict := Dictionary new.
 	self keys do: [ :each | dict at: each put: (self at: each) ].
