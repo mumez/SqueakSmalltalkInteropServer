@@ -562,6 +562,15 @@ SisServer >> onJsonMappingNotFound: webRequest for: serializingObject [
 	^ Json render: resultDict
 ]
 
+{ #category : 'printing' }
+SisServer >> printOn: aStream [
+	super printOn: aStream.
+	aStream
+		nextPut: $(;
+		nextPutAll: self statusString;
+		nextPut: $)
+]
+
 { #category : 'private' }
 SisServer >> receiverErrorInfoFrom: receiverObject [
 	| receiverErrorInfo values |
@@ -639,6 +648,14 @@ SisServer >> start [
     self isRunning ifTrue: [ ^ self ].
     self setupHandlers.
     self webServerConfig at: #port ifPresent: [:p | self listenOn: p asInteger ].
+]
+
+{ #category : 'printing' }
+SisServer >> statusString [
+	"isRunning is deliberately inherited from WebServer (^ self isStopped not): it has no side effects, unlike the Pharo version, which must override it to avoid creating teapot lazily."
+	^ 'isRunning={1}, settings={2}' format: {
+			  self isRunning printString.
+			  self settings asDictionary associations printString }
 ]
 
 { #category : 'actions' }
