@@ -23,7 +23,17 @@ SisSettings class >> defaultCopied [
 
 { #category : 'class initialization' }
 SisSettings class >> initialize [
+	"Discard the default settings so that values kept in an existing image
+	(e.g. #port in a saved image) are dropped on load."
 	super initialize.
+	self resetDefault
+]
+
+{ #category : 'class initialization' }
+SisSettings class >> resetDefault [
+	"Discard the default settings. Called on image startup (see SisServer class >> startUp:),
+	so explicitly set values last only while the image runs, and values are re-read
+	from environment variables or defaults after a restart."
 	default := nil
 ]
 
@@ -54,12 +64,11 @@ SisSettings >> at: key fallback: anArray type: aClass [
 
 { #category : 'actions-dictionary' }
 SisSettings >> at: key fallback: anArray [
+	"Answer the explicitly set value, or else the environment variable or default value.
+	The fallback value is cached, so the environment is read only once per settings instance.
+	The cache does not survive an image restart, because SisSettings resetDefault is called on startup."
 	^ self at: key ifAbsentPut: [
-		| envKey default rawValue |
-		envKey := anArray first.
-		default := anArray last.
-		self envAt: envKey ifAbsent: [ default ].
-	]
+		self envAt: anArray first ifAbsent: [ anArray last ] ]
 ]
 
 { #category : 'actions-dictionary' }
@@ -142,7 +151,7 @@ SisSettings >> screenshotDirectory [
 
 { #category : 'accessing' }
 SisSettings >> stackSize [
-	^ self at: #stackSize ifAbsentPut: [ 100 ]
+	^ self at: #stackSize ifAbsent: [ 100 ]
 ]
 
 { #category : 'accessing' }
@@ -157,12 +166,7 @@ SisSettings >> webServerConfigKeys [
 
 { #category : 'accessing-keys' }
 SisSettings >> definedSettingsKeys [
-	^ #(#screenshotDir #stackSize)
-]
-
-{ #category : 'private' }
-SisSettings >> ensureDefinedKeys [
-	self definedSettingsKeys do: [:each | self perform: each asSymbol ]
+	^ #(#port #screenshotDir #stackSize)
 ]
 
 { #category : 'converting' }
@@ -174,8 +178,12 @@ SisSettings >> webServerConfig [
 
 { #category : 'converting' }
 SisSettings >> asDictionary [
-    self ensureDefinedKeys.
-	^ (self keys collect: [ :each | each -> (self at: each)]) as: Dictionary
+	"Answer the stored values plus the current values of the defined keys."
+	| dict |
+	dict := Dictionary new.
+	self keys do: [ :each | dict at: each put: (self at: each) ].
+	self definedSettingsKeys do: [ :each | dict at: each put: (self perform: each) ].
+	^ dict
 ]
 
 { #category : 'private' }
