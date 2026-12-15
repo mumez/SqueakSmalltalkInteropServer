@@ -23,7 +23,20 @@ SisSettings class >> defaultCopied [
 
 { #category : 'class initialization' }
 SisSettings class >> initialize [
+	"Discard the default settings so that values kept in an existing image
+	(e.g. #port in a saved image) are dropped on load.
+	This also runs when Sis-Core is reloaded into a running image, so values set at runtime
+	on the default (e.g. SisSettings default port: 9090) are dropped then too.
+	A running server is not affected, because it holds its own copy (see defaultCopied)."
 	super initialize.
+	self resetDefault
+]
+
+{ #category : 'class initialization' }
+SisSettings class >> resetDefault [
+	"Discard the default settings. Called on image startup (see SisServer class >> startUp:),
+	so explicitly set values last only while the image runs, and values are re-read
+	from environment variables or defaults after a restart."
 	default := nil
 ]
 
@@ -54,12 +67,14 @@ SisSettings >> at: key fallback: anArray type: aClass [
 
 { #category : 'actions-dictionary' }
 SisSettings >> at: key fallback: anArray [
+	"Answer the explicitly set value, or else the environment variable or default value.
+	The fallback value is cached, so the environment is read only once per settings instance.
+	The cache does not survive an image restart, because SisSettings resetDefault is called on startup.
+	Values in settingsDict are stored untyped: environment values as Strings (e.g. '8087'),
+	defaults and explicitly set values as given (e.g. 8086). Use the typed accessors (e.g. #port)
+	instead of reading settingsDict directly."
 	^ self at: key ifAbsentPut: [
-		| envKey default rawValue |
-		envKey := anArray first.
-		default := anArray last.
-		self envAt: envKey ifAbsent: [ default ].
-	]
+		self envAt: anArray first ifAbsent: [ anArray last ] ]
 ]
 
 { #category : 'actions-dictionary' }
@@ -101,7 +116,7 @@ SisSettings >> initFrom: otherSettings [
 
 { #category : 'accessing' }
 SisSettings >> port [
-	^ self at: #port fallback: {'SQUEAK_SISPORT'. 8086} type: Integer
+	^ self at: #port fallback: {'SQUEAK_SIS_PORT'. 8086} type: Integer
 ]
 
 { #category : 'accessing' }
@@ -121,7 +136,7 @@ SisSettings >> settingsDict: anObject [
 
 { #category : 'accessing' }
 SisSettings >> screenshotDir [
-	^ self at: #screenshotDir fallback: {'SQUEAK_SISSCREENSHOT_DIR'. self tempDir fullName}
+	^ self at: #screenshotDir fallback: {'SQUEAK_SIS_SCREENSHOT_DIR'. self tempDir fullName}
 ]
 
 { #category : 'private' }
@@ -142,7 +157,7 @@ SisSettings >> screenshotDirectory [
 
 { #category : 'accessing' }
 SisSettings >> stackSize [
-	^ self at: #stackSize ifAbsentPut: [ 100 ]
+	^ self at: #stackSize ifAbsent: [ 100 ]
 ]
 
 { #category : 'accessing' }
@@ -157,12 +172,7 @@ SisSettings >> webServerConfigKeys [
 
 { #category : 'accessing-keys' }
 SisSettings >> definedSettingsKeys [
-	^ #(#screenshotDir #stackSize)
-]
-
-{ #category : 'private' }
-SisSettings >> ensureDefinedKeys [
-	self definedSettingsKeys do: [:each | self perform: each asSymbol ]
+	^ #(#port #screenshotDir #stackSize)
 ]
 
 { #category : 'converting' }
@@ -174,8 +184,15 @@ SisSettings >> webServerConfig [
 
 { #category : 'converting' }
 SisSettings >> asDictionary [
-    self ensureDefinedKeys.
-	^ (self keys collect: [ :each | each -> (self at: each)]) as: Dictionary
+	"Answer the stored values plus the current values of the defined keys.
+	Reading a defined key goes through its accessor, which caches the environment or default
+	value in settingsDict (see at:fallback:). This side effect is intended, so the environment
+	is read only once per settings instance."
+	| dict |
+	dict := Dictionary new.
+	self keys do: [ :each | dict at: each put: (self at: each) ].
+	self definedSettingsKeys do: [ :each | dict at: each put: (self perform: each) ].
+	^ dict
 ]
 
 { #category : 'private' }

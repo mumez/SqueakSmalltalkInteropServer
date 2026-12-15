@@ -63,6 +63,8 @@ SisServer class >> startUp: isImageStarting [
 
 	isImageStarting ifFalse: [ ^ self ].
 
+	"Settings set explicitly in the previous session must not survive an image save."
+	SisSettings resetDefault.
 	current ifNotNil: [ current stop ].
 	current := nil.
 
@@ -354,7 +356,12 @@ SisServer >> handleInstallProject: request [
 						  ignoreImage ].
 				  registration := metacello load: loadOptions.
 				  'Installed: ' , registration printString
-			  ] on: Warning do: [ :ex | Error signal: ex description ] ] for: request
+			  ] on: Warning do: [ :ex |
+				  "e.g. loading over a package with unsaved changes (MCVersionLoader >> checkForModifications).
+				  Squeak has no narrower class (like Pharo's MCMergeOrLoadWarning), so force=true resumes every Warning raised during the load."
+				  force
+					  ifTrue: [ ex resume ]
+					  ifFalse: [ Error signal: ex description ] ] ] for: request
 ]
 
 { #category : 'handling' }
@@ -555,6 +562,15 @@ SisServer >> onJsonMappingNotFound: webRequest for: serializingObject [
 	^ Json render: resultDict
 ]
 
+{ #category : 'printing' }
+SisServer >> printOn: aStream [
+	super printOn: aStream.
+	aStream
+		nextPut: $(;
+		nextPutAll: self statusString;
+		nextPut: $)
+]
+
 { #category : 'private' }
 SisServer >> receiverErrorInfoFrom: receiverObject [
 	| receiverErrorInfo values |
@@ -632,6 +648,14 @@ SisServer >> start [
     self isRunning ifTrue: [ ^ self ].
     self setupHandlers.
     self webServerConfig at: #port ifPresent: [:p | self listenOn: p asInteger ].
+]
+
+{ #category : 'printing' }
+SisServer >> statusString [
+	"isRunning is deliberately inherited from WebServer (^ self isStopped not): it has no side effects, unlike the Pharo version, which must override it to avoid creating teapot lazily."
+	^ 'isRunning={1}, settings={2}' format: {
+			  self isRunning printString.
+			  self settings asDictionary associations printString }
 ]
 
 { #category : 'actions' }
