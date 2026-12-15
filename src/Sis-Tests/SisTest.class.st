@@ -51,7 +51,16 @@ SisTest >> testStatusStringIncludesPortFromEnvironment [
 
 { #category : 'tests-printing' }
 SisTest >> testStatusStringWhenRunning [
-	self assert: (SisServer current statusString beginsWith: 'isRunning=true, settings={')
+	"Start a dedicated server on an ephemeral port (0), so the test neither depends on
+	SisServer current nor collides with a server already listening on the default port."
+	| server |
+	server := SisServer configure: (Dictionary new
+			           at: #port put: 0;
+			           yourself).
+	[
+	server start.
+	self assert: (server statusString beginsWith: 'isRunning=true, settings={') ]
+		ensure: [ server stop ]
 ]
 
 { #category : 'tests-printing' }

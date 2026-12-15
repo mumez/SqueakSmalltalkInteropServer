@@ -652,6 +652,7 @@ SisServer >> start [
 
 { #category : 'printing' }
 SisServer >> statusString [
+	"isRunning is deliberately inherited from WebServer (^ self isStopped not): it has no side effects, unlike the Pharo version, which must override it to avoid creating teapot lazily."
 	^ 'isRunning={1}, settings={2}' format: {
 			  self isRunning printString.
 			  self settings asDictionary associations printString }
