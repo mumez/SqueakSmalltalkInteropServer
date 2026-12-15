@@ -354,7 +354,11 @@ SisServer >> handleInstallProject: request [
 						  ignoreImage ].
 				  registration := metacello load: loadOptions.
 				  'Installed: ' , registration printString
-			  ] on: Warning do: [ :ex | Error signal: ex description ] ] for: request
+			  ] on: Warning do: [ :ex |
+				  "e.g. loading over a package with unsaved changes (MCVersionLoader >> checkForModifications)"
+				  force
+					  ifTrue: [ ex resume ]
+					  ifFalse: [ Error signal: ex description ] ] ] for: request
 ]
 
 { #category : 'handling' }

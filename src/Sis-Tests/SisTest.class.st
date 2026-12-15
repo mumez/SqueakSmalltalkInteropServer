@@ -207,17 +207,115 @@ SisTest >> testInstallProject [
 
 { #category : 'tests' }
 SisTest >> testInstallProjectWithForce [
-	| url resp result errorDesc |
+	"Isolated temp project (outside Sis baselines). Loading over a package with unsaved changes
+	signals a Warning in Squeak; force=true loads through it instead of returning an error.
+	The package is first loaded with import-package, because Squeak's Metacello skips reloading
+	a package whose loaded version has the same name, even with ignoreImage."
+	| tempDir resp |
+	tempDir := self createTemporaryForceTestProject.
+	[
+		resp := self importPackage: 'SisForceTest-Core' from: tempDir.
+		self assert: (resp at: #success).
+		(MCPackage named: 'SisForceTest-Core') workingCopy modified: true.
+		resp := self installTemporaryForceTestProjectAt: tempDir force: false.
+		self deny: (resp at: #success).
+		self assert: (((resp at: #error) at: #description) includesSubstring: 'unsaved changes').
+		resp := self installTemporaryForceTestProjectAt: tempDir force: true.
+		self assert: (resp at: #success).
+		self assert: ((resp at: #result) beginsWith: 'Installed:')
+	] ensure: [ self removeTemporaryForceTestProject: tempDir ]
+]
+
+{ #category : 'private' }
+SisTest >> createTemporaryForceTestProject [
+	"Create a tiny Metacello project outside Sis baselines for install-project force tests."
+	| tempDir |
+	tempDir := FileDirectory default directoryNamed: 'temp_sis_force_test'.
+	tempDir exists ifTrue: [ tempDir recursiveDelete ].
+	tempDir assureExistence.
+	self writeTemporaryForceTestBaselineTo: tempDir.
+	self writeTemporaryForceTestCoreTo: tempDir.
+	^ tempDir
+]
+
+{ #category : 'private' }
+SisTest >> importPackage: packageName from: aDirectory [
+	| url |
+	url := self baseUrl / 'import-package'.
+	url queryAt: 'package_name' put: packageName.
+	url queryAt: 'path' put: aDirectory fullName.
+	^ self get: url
+]
+
+{ #category : 'private' }
+SisTest >> installTemporaryForceTestProjectAt: tempDir force: forceBoolean [
+	| url |
 	url := self baseUrl / 'install-project'.
-	url queryAt: 'project_name' put: 'SState'.
-	url queryAt: 'repository_url' put: 'github://mumez/SState:main/src'.
-	url queryAt: 'load_groups' put: 'NonExistentGroupA, NonExistentGroupB'.
-	url queryAt: 'force' put: 'true'.
-	resp := self get: url.
-	self deny: (resp at: #success).
-	result := resp at: #error.
-	errorDesc := result at: #description.
-	self assert: ((errorDesc beginsWith: 'Could not resolve') or: [errorDesc beginsWith: 'MetacelloConflictingProjectError:'])."for CI"
+	url queryAt: 'project_name' put: 'SisForceTest'.
+	url queryAt: 'repository_url' put: 'tonel://' , tempDir fullName.
+	url queryAt: 'force' put: forceBoolean printString.
+	^ self get: url
+]
+
+{ #category : 'private' }
+SisTest >> removeTemporaryForceTestProject: tempDir [
+	#('SisForceTest-Core' 'BaselineOfSisForceTest') do: [ :packageName |
+		(MCWorkingCopy allManagers
+			detect: [ :each | each packageName = packageName ]
+			ifNone: [ nil ]) ifNotNil: [ :workingCopy | workingCopy unload ] ].
+	(MetacelloProjectRegistration
+		registrationForClassNamed: 'BaselineOfSisForceTest'
+		ifAbsent: [ nil ]) ifNotNil: [ :registration | registration unregisterProject ].
+	tempDir exists ifTrue: [ tempDir recursiveDelete ]
+]
+
+{ #category : 'private' }
+SisTest >> writeTemporaryForceTestBaselineTo: tempDir [
+	| dir |
+	dir := tempDir directoryNamed: 'BaselineOfSisForceTest'.
+	dir assureExistence.
+	dir forceNewFileNamed: 'package.st' do: [ :s |
+		s nextPutAll: 'Package {
+	#name : ''BaselineOfSisForceTest''
+}
+' ].
+	dir forceNewFileNamed: 'BaselineOfSisForceTest.class.st' do: [ :s |
+		s nextPutAll: 'Class {
+	#name : ''BaselineOfSisForceTest'',
+	#superclass : ''BaselineOf'',
+	#category : ''BaselineOfSisForceTest''
+}
+
+{ #category : ''baselines'' }
+BaselineOfSisForceTest >> baseline: spec [
+	<baseline>
+	spec for: #common do: [ spec package: ''SisForceTest-Core'' ]
+]
+' ]
+]
+
+{ #category : 'private' }
+SisTest >> writeTemporaryForceTestCoreTo: tempDir [
+	| dir |
+	dir := tempDir directoryNamed: 'SisForceTest-Core'.
+	dir assureExistence.
+	dir forceNewFileNamed: 'package.st' do: [ :s |
+		s nextPutAll: 'Package {
+	#name : ''SisForceTest-Core''
+}
+' ].
+	dir forceNewFileNamed: 'SisForceTestDummy.class.st' do: [ :s |
+		s nextPutAll: 'Class {
+	#name : ''SisForceTestDummy'',
+	#superclass : ''Object'',
+	#category : ''SisForceTest-Core''
+}
+
+{ #category : ''accessing'' }
+SisForceTestDummy >> value [
+	^ 42
+]
+' ]
 ]
 
 { #category : 'tests' }
