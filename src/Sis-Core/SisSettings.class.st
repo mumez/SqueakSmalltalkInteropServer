@@ -101,7 +101,7 @@ SisSettings >> initFrom: otherSettings [
 
 { #category : 'accessing' }
 SisSettings >> port [
-	^ self at: #port fallback: {'SQUEAK_SISPORT'. 8086} type: Integer
+	^ self at: #port fallback: {'SQUEAK_SIS_PORT'. 8086} type: Integer
 ]
 
 { #category : 'accessing' }
@@ -121,7 +121,7 @@ SisSettings >> settingsDict: anObject [
 
 { #category : 'accessing' }
 SisSettings >> screenshotDir [
-	^ self at: #screenshotDir fallback: {'SQUEAK_SISSCREENSHOT_DIR'. self tempDir fullName}
+	^ self at: #screenshotDir fallback: {'SQUEAK_SIS_SCREENSHOT_DIR'. self tempDir fullName}
 ]
 
 { #category : 'private' }

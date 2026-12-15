@@ -118,8 +118,8 @@ Default values can be overridden via environment variables before starting the S
 
 | Variable | Description | Default |
 |---|---|---|
-| `SQUEAK_SISPORT` | Server port | `8086` |
-| `SQUEAK_SISSCREENSHOT_DIR` | Screenshot save directory | system temp dir |
+| `SQUEAK_SIS_PORT` | Server port | `8086` |
+| `SQUEAK_SIS_SCREENSHOT_DIR` | Screenshot save directory | system temp dir |
 
 > **Note:** This feature is not supported on Windows version of Squeak 6.0 due to a limitation of OSProcess.
 
