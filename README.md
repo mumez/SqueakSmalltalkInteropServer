@@ -15,6 +15,7 @@ Port of [PharoSmalltalkInteropServer](https://github.com/mumez/PharoSmalltalkInt
 - **Project Installation**: Install Smalltalk projects using Metacello
 - **UI Debugging**: Capture screenshots and extract UI structure for World morphs
 - **MCP Protocol**: Designed as a Model Context Protocol server core for AI integration
+- **AI Coding Ready**: Works with [smalltalk-dev-plugin](https://github.com/mumez/smalltalk-dev-plugin) to enable AI-driven Squeak development from coding agents such as Claude Code
 
 ## Use Cases
 
